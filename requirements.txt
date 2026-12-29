@@ -1,0 +1,6 @@
+UnityPy>=1.20
+numpy
+Pillow
+# only for the videos (--moflex)
+opencv-python-headless
+scipy

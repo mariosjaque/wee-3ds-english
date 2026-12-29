@@ -1,0 +1,26 @@
+work/
+output/
+__pycache__/
+*.pyc
+# never commit anything from the games
+*.cia
+*.3ds
+*.cci
+*.cxi
+*.app
+*.bin
+*.dat
+*.arc
+*.bflim
+*.bffnt
+*.moflex
+*.mp4
+*.mkv
+*.ips
+*.xdelta
+*.tsv
+*.assets
+*.resS
+*.png
+*.tga
+*.zip
