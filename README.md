@@ -23,11 +23,18 @@ handles long rows.
 - A **decrypted** dump of the 3DS version: `.cia`, `.3ds`/`.cci` or `.cxi`
 - For the videos only: [FFmpeg](https://ffmpeg.org/) on the PATH and [MoflexTool](https://github.com/koori0831/MoflexTool/releases) (the command-line version)
 
-### Decrypting the dump
+### Making the dump
 
-On the console, in [GodMode9](https://github.com/d0k3/GodMode9): dump the title you own, press **A** on the file, open
-**CIA image options...** (or NCSD/NCCH image options...) and pick **Decrypt file (0:/gm9/out)**. Copy the file from `gm9/out` to the PC.
-The converter does no decryption, and asks for no keys. It tells you if a dump is still encrypted.
+You need the game installed on the console, [GodMode9](https://github.com/d0k3/GodMode9) and about 1 GB free on the SD card per episode.
+
+1. Start GodMode9 (usually: hold **START** while turning the console on).
+2. Press **HOME**, choose **Title manager**, then **[A:] SD CARD**.
+3. Pick the title ID from the table below, then **Manage Title...** and **Build CIA (standard)**.
+4. Go to **[0:] SDCARD** > **gm9** > **out** and press **A** on the new `.cia`.
+5. Choose **CIA image options...** and the **Decrypt** option. Do not skip this one.
+6. Copy the `.cia` to the PC.
+
+The converter does no decryption and asks for no keys. It tells you if a dump is still encrypted, belongs to another game or was modified.
 
 ## Use
 
@@ -65,6 +72,9 @@ The files appear in `output/luma/titles/<title id>/`. Run it once per episode; t
 | 1 | `00040000001A4000` |
 | 2 | `00040000001AC900` |
 | 3 | `00040000001B1800` |
+
+
+To go back to Japanese, delete the `luma/titles/<title id>` folder.
 
 ## Known gaps
 

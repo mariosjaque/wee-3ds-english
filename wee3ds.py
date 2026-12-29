@@ -5,7 +5,10 @@ import argparse,hashlib,json,os,re,shutil,struct,subprocess,sys,urllib.request
 from pathlib import Path
 HERE=Path(__file__).resolve().parent;ST=HERE/'steps';FONTS=HERE/'fonts'
 sys.path.insert(0,str(ST));import ctr
-GAME={1:dict(tid='00040000001A4000',app=269250),2:dict(tid='00040000001AC900',app=368160),3:dict(tid='00040000001B1800',app=527190)}
+# title ID, Steam app, SHA-256 of the unpacked original program
+GAME={1:dict(tid='00040000001A4000',app=269250,code='c13359f74867f36002350086f3ffc1a833303f76d2876ee2bdf60b0e33aa45d0'),
+      2:dict(tid='00040000001AC900',app=368160,code='6d112fba8f728d65b63cec94ed78e201fa7784ec68856edf63721dfcee5bc862'),
+      3:dict(tid='00040000001B1800',app=527190,code='cb7e3cc63e769d0e2350291f4da342eb7a8c9882aaf397db792d738e8cd69f52')}
 # picture quality of each encode (key frames, other frames), best first; pick.py mixes them
 Q={(1,'ED'):[(14,16),(17,19),(20,22)],(2,'ED'):[(14,16),(17,19),(20,22)],(3,'ED'):[(17,19),(20,22),(24,27)],
    (2,'OP'):[(18,22),(19,24),(20,26),(22,28),(24,31),(26,35),(29,39)],(3,'OP'):[(14,15),(17,19),(20,22),(24,27)]}
@@ -30,6 +33,7 @@ def extract_dump(p,ep,out,only=None):
   try:d=ctr.Dump(p)
   except ctr.DumpError as e:die(f'{p.name} {e}')
   if d.title!=tid:die(f'{p.name} is title {d.title}, but ep{ep} is {tid}')
+  if hashlib.sha256(d.code).hexdigest()!=GAME[ep]['code']:die(f'the program in {p.name} is not the original one. The dump is modified or incomplete, and a patch made from it could crash. Dump the game again.')
   out.mkdir(parents=True,exist_ok=True);(out/'code.bin').write_bytes(d.code);(out/'exheader.bin').write_bytes(d.exheader)
   for n in d.files:
     if (only or WANT).match(n):q=out/'romfs'/n[1:];q.parent.mkdir(parents=True,exist_ok=True);d.save(n,q)
@@ -76,7 +80,8 @@ def extract_steam(D,out):
 def steam_logo(D,ep,given,out,offline):
   if given:return Path(given)
   app=GAME[ep]['app']
-  for root in [q for q in D.parents if (q/'appcache/librarycache').is_dir()]:
+  usual=[Path(os.environ.get('ProgramFiles(x86)','C:/Program Files (x86)'))/'Steam',Path.home()/'.steam/steam',Path.home()/'.local/share/Steam',Path.home()/'Library/Application Support/Steam']
+  for root in [q for q in [*D.parents,*usual] if (q/'appcache/librarycache').is_dir()]:     # the game can sit in a library on another drive
     c=root/'appcache/librarycache';hit=[c/f'{app}_logo.png',*sorted((c/str(app)).glob('**/logo*.png'))]
     for h in hit:
       if h.exists():return h
