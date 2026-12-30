@@ -27,6 +27,7 @@ A text that ends in a comma needs a space after it: the reader stops at the firs
 - The backlog counts 26 characters per row. English needs up to about 60, so the limit is 64 and the stack buffer grows with it.
 - ep. 3 keeps its 44 glossary entries inside the program. English does not fit there, so one of the 100 steps of a cross-fade table gives up its 64 KB.
 - ep. 1's `icon.arc` must not be replaced: the console crashes.
+- Luma3DS writes the 39-byte path of the patch folder right after the program's read-only data, after `code.ips`. Moved texts start after that.
 
 ## Videos
 

@@ -41,7 +41,7 @@ regs=[]
 for a,b in slots:
   if regs and a-regs[-1][1]<=4 and not any(d[regs[-1][1]-B:a-B]):regs[-1][1]=b
   else:regs.append([a,b])
-ro_end=int(sys.argv[3],16);pg=(ro_end+0xfff)&~0xfff;assert not any(d[ro_end-B:pg-B]);regs.append([(ro_end+15)&~7,pg])  # zero padding at end of .rodata
+ro_end=int(sys.argv[3],16);pg=(ro_end+0xfff)&~0xfff;assert not any(d[ro_end-B:pg-B]);regs.append([(ro_end+55)&~7,pg])  # zero padding at end of .rodata. Luma3DS writes a 39-byte path right at ro_end, after code.ips
 if TIPS:regs+=[list(x) for x in TIPS]
 for a,b in regs:d[a-B:b-B]=bytes(b-a)
 for a,t,n in sorted(S,key=lambda x:-len(x[2])):
