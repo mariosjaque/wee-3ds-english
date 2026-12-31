@@ -10,8 +10,8 @@ GAME={1:dict(tid='00040000001A4000',app=269250,code='c13359f74867f36002350086f3f
       2:dict(tid='00040000001AC900',app=368160,code='6d112fba8f728d65b63cec94ed78e201fa7784ec68856edf63721dfcee5bc862'),
       3:dict(tid='00040000001B1800',app=527190,code='cb7e3cc63e769d0e2350291f4da342eb7a8c9882aaf397db792d738e8cd69f52')}
 # picture quality of each encode (key frames, other frames), best first; pick.py mixes them
-Q={(1,'ED'):[(14,16),(17,19),(20,22)],(2,'ED'):[(14,16),(17,19),(20,22)],(3,'ED'):[(17,19),(20,22),(24,27)],
-   (2,'OP'):[(18,22),(19,24),(20,26),(22,28),(24,31),(26,35),(29,39)],(3,'OP'):[(14,15),(17,19),(20,22),(24,27)]}
+Q={(1,'ED'):[(14,16),(17,19),(20,22)],(2,'ED'):[(14,16),(17,19),(20,22)],
+   (2,'OP'):[(18,22),(19,24),(20,26),(22,28),(24,31),(26,35),(29,39)]}
 def die(m):sys.exit('\nERROR: '+m)
 def say(m):print('\n== '+m,flush=True)
 def run(script,*a,cwd,env=None):
@@ -100,13 +100,11 @@ def videos(ep,src,D,work,out,moflex):
     ref=mov/f'wee_{k}.moflex';fin=out/'romfs/Movie'/ref.name;mkv=vd/f'{k}.mkv'
     if fin.exists():say(f'{ref.name} already done');continue
     say(f'{"ending" if k=="ED" else "opening"} video: drawing the English version')
-    if (ep,k)==(3,'ED'):run('video/ending3_scan.py',ref,cwd=vd);print(run('video/ending3.py',ref,FONTS/'round.ttf',mkv,cwd=vd)[-200:])
-    elif k=='ED':print(run('video/ending12.py',ep,ref,FONTS/'serif.ttf',lg,mkv,cwd=vd)[-200:])
-    elif ep==2:
+    if k=='ED':print(run('video/ending12.py',ep,ref,FONTS/'serif.ttf',lg,mkv,cwd=vd)[-200:])
+    else:
       pc=D/'StreamingAssets/op.mp4'
       if not pc.exists():die(f'{pc} is missing');
       run('video/opening2.py',ref,pc,FONTS/'round.ttf',mkv,cwd=vd)
-    else:run('video/opening3.py',ref,FONTS/'credits.ttf',mkv,lg,cwd=vd)
     for i,(q,pq) in enumerate(Q[ep,k],1):
       print(f'  encoding {i}/{len(Q[ep,k])}',flush=True);r=subprocess.run([*moflex,'encode',str(mkv),'-o',str(vd/f'{k}_{i}.moflex'),'--like',str(ref),'-q',str(q),'--pq',str(pq),'--no-audio'],stdout=subprocess.PIPE,stderr=subprocess.STDOUT)
       if r.returncode:die('MoflexTool failed:\n'+r.stdout.decode('utf-8','replace')[-1500:])
@@ -118,15 +116,16 @@ def main():
   a=argparse.ArgumentParser(description=__doc__.split('\n')[0]);A=a.add_argument
   A('episode',type=int,choices=(1,2,3));A('--steam',required=True,help='folder of the Steam game');A('--dump',required=True,help='your decrypted .cia/.3ds dump of the same episode (or a folder with romfs/, code.bin, exheader.bin)')
   A('--out',default='output',help='where the luma folder goes (default: output)');A('--ep2-dump',help='ep3 only: your ep2 dump, for the exact title background')
-  A('--moflex',help='moflex.exe / moflex.dll of MoflexTool: also makes the videos');A('--logo',help="the game's logo.png from Steam's library cache, if it is not found by itself")
+  A('--moflex',help='moflex.exe / moflex.dll of MoflexTool: ep1 and 2 only: also makes the videos');A('--logo',help="the game's logo.png from Steam's library cache, if it is not found by itself")
   A('--offline',action='store_true',help='do not download the Steam logo');A('--work',default='work',help='scratch folder (default: work)');o=a.parse_args();ep=o.episode
   try:import numpy,PIL,UnityPy
   except ImportError as e:die(f'{e}: run  pip install -r requirements.txt')
   mof=None
-  if o.moflex:
+  if o.moflex and ep==3:say('ep3: --moflex is not needed. Steam kept these videos in Japanese, and so does the patch')
+  elif o.moflex:
     if not Path(o.moflex).exists():die(f'{o.moflex} not found')
     if not shutil.which('ffmpeg'):die('the videos need ffmpeg on the PATH')
-    try:import cv2,scipy
+    try:import cv2
     except ImportError as e:die(f'{e}: run  pip install -r requirements.txt')
     m=str(Path(o.moflex).resolve());mof=['dotnet',m] if m.endswith('.dll') else [m]
   work=(Path(o.work)/f'ep{ep}').resolve();work.mkdir(parents=True,exist_ok=True);(work/'log.txt').write_bytes(b'')
@@ -142,6 +141,9 @@ def main():
   if ep==3:
     e2=[extract_dump(o.ep2_dump,2,work/'ep2',re.compile(r'^/Image/bgimage_00[89]\.tga$'))/'romfs'] if o.ep2_dump else [];print(' ',run('ep3_backgrounds.py',R,work/'logo',*e2,cwd=work).strip())
   run('title_logo.py',R,rom,ep,cwd=work,env=env)
+  if ep==3:
+    for k in('ED','OP'):(rom/f'Movie/wee_{k}.moflex').unlink(missing_ok=True)   # from older versions of this converter
+    if (rom/'Movie').is_dir() and not any((rom/'Movie').iterdir()):(rom/'Movie').rmdir()
   if mof:videos(ep,src,D,work,out,mof)
   # compare with the build this was made from
   ref=json.loads((HERE/'reference.json').read_text())[str(ep)];same=[];diff=[];n=0

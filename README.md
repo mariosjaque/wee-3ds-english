@@ -10,8 +10,8 @@ English text from **your own Steam copy** and the files of **your own 3DS copy**
 | Story text, speaker names, line and page breaks | yes | yes | yes |
 | Menus, messages, music titles, title screen | yes | yes | yes |
 | Glossary (TIPS) | - | - | yes |
-| Opening credits/captions | - | video step | video step |
-| Ending credits | video step | video step | video step |
+| Story lines in the opening video | - | video step | - |
+| Ending credits | video step | video step | stay Japanese, as on Steam |
 
 The game code gets a few small fixes too: English letters print two per frame, the letter "w" is no longer swallowed, and the backlog
 handles long rows.
@@ -21,7 +21,7 @@ handles long rows.
 - Python 3.10 or newer
 - The Steam version of the episode, installed (the current "HD" one, with a `WEE1_Data`, `WEE2_Data` or `WEE3_Data` folder)
 - A **decrypted** dump of the 3DS version: `.cia`, `.3ds`/`.cci` or `.cxi`
-- For the videos only: [FFmpeg](https://ffmpeg.org/) on the PATH and [MoflexTool](https://github.com/koori0831/MoflexTool/releases) (the command-line version)
+- For the videos of ep. 1 and 2 only: [FFmpeg](https://ffmpeg.org/) on the PATH and [MoflexTool](https://github.com/koori0831/MoflexTool/releases) (the command-line version)
 
 ### Making the dump
 
@@ -44,7 +44,7 @@ pip install -r requirements.txt
 python wee3ds.py 1 --steam "C:\...\steamapps\common\WEE01" --dump ep1.cia
 ```
 
-With the videos (slow, several GB of scratch space):
+With the videos of ep. 1 or 2 (slow, several GB of scratch space):
 
 ```
 python wee3ds.py 2 --steam "C:\...\WORLD END ECONOMiCA episode.02" --dump ep2.cia --moflex "C:\tools\moflex.exe"
@@ -54,7 +54,7 @@ The files appear in `output/luma/titles/<title id>/`. Run it once per episode; t
 
 | Option | |
 |---|---|
-| `--moflex PATH` | also makes the videos |
+| `--moflex PATH` | ep. 1 and 2 only: also makes the videos |
 | `--ep2-dump FILE` | ep. 3 only: takes the clean title background from your ep. 2 dump. Without it the background behind the logo is estimated |
 | `--logo FILE` | Steam's `logo.png` of the game, if it is not found in Steam's cache or online |
 | `--offline` | never download anything. If the logo is not in Steam's cache either, a bundled font is used for "episode.0N" |
@@ -79,9 +79,10 @@ To go back to Japanese, delete the `luma/titles/<title id>` folder.
 ## Known gaps
 
 - The "Kataruhito" label mark stays Japanese (brand name).
-- ep. 3's opening shows Japanese for a few frames in fades and in short flashes of older footage.
-- The Steam videos only have Japanese credits, so the credits in English were written for this project. Some romanized names are best guesses:
-  Fumiki Matsumoto, Shirataki, Ryo-kun, Seeds Nest, Kodama Production.
+- ep. 3's opening and ending keep their Japanese credits. The Steam version never translated them either.
+- The ending credits of ep. 1 and 2 use the English names from the Steam version. A few lines exist only on the 3DS, and those were
+  written for this project. "Seeds Nest" and "Kodama Production" are best guesses.
+- The story lines in ep. 2's opening are an unofficial translation, made for this project. The Steam version shows that video without any text.
 - A few glossary, menu and music titles were shortened or worded for the small screen.
 
 ## Checking the result

@@ -31,6 +31,8 @@ A text that ends in a comma needs a space after it: the reader stops at the firs
 
 ## Videos
 
+Only ep. 1 (ending) and ep. 2 (opening and ending). The videos of ep. 3 are Japanese in the Steam version too and are left alone.
+
 The Japanese text is measured across many frames, removed by borrowing pixels from neighbouring frames, and the English is drawn at the same
 speed and place. Each video is encoded at several qualities. `pick.py` mixes them so that no short stretch needs more data than the busiest
 stretch of the original, which the console is known to manage. `wmux.py` rebuilds the container with the original sound untouched.

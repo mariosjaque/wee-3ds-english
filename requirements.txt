@@ -3,4 +3,3 @@ numpy
 Pillow
 # only for the videos (--moflex)
 opencv-python-headless
-scipy
